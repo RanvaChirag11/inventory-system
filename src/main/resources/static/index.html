@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory System</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #00c6ff;
+            color: white;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0072ff;
+            transform: scale(1.05);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: rgba(255,255,255,0.15);
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        li:hover {
+            transform: scale(1.02);
+            background: rgba(255,255,255,0.25);
+        }
+
+        .delete-btn {
+            background: #ff4b5c;
+        }
+
+        .delete-btn:hover {
+            background: #ff1e3c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>📦 Inventory Manager</h2>
+
+    <h3>Add Product</h3>
+
+    <input id="name" placeholder="Product Name"><br>
+    <input id="qty" placeholder="Quantity"><br>
+    <input id="price" placeholder="Price"><br>
+    <button onclick="add()">Add Product</button>
+
+    <h3>Products</h3>
+    <ul id="list"></ul>
+
+</div>
+
+<script>
+    function add() {
+        fetch("http://localhost:8080/product", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: document.getElementById("name").value,
+                quantity: document.getElementById("qty").value,
+                price: document.getElementById("price").value
+            })
+        }).then(() => {
+            load();
+            document.getElementById("name").value = "";
+            document.getElementById("qty").value = "";
+            document.getElementById("price").value = "";
+        });
+    }
+
+    function load() {
+        fetch("http://localhost:8080/product")
+        .then(res => res.json())
+        .then(data => {
+            let list = document.getElementById("list");
+            list.innerHTML = "";
+
+            data.forEach(p => {
+                let li = document.createElement("li");
+
+                li.innerHTML = `
+                    <span>📦 ${p.name} | Qty: ${p.quantity} | ₹${p.price}</span>
+                    <button class="delete-btn" onclick="del(${p.id})">Delete</button>
+                `;
+
+                list.appendChild(li);
+            });
+        });
+    }
+
+    function del(id) {
+        fetch("http://localhost:8080/product/" + id, {method: "DELETE"})
+        .then(load);
+    }
+
+    load();
+</script>
+
+</body>
+</html>
